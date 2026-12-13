@@ -87,7 +87,9 @@ mtv_maps_network_map_overrides:
 `nad` without `destination_type` implies `multus`. An explicitly selected `pod`
 or `ignored` destination takes precedence. A network with no matching annotation
 and no override retains V2's pod-network fallback. Invalid explicit destinations
-fail before mapping. Multiple matching NADs retain V2's first-match warning.
+fail before mapping. Multiple matching NADs fail with an error listing the
+conflicting destinations. Fix their source-portgroup annotations or select the
+intended destination with an explicit override in `mtv_maps_network_map_overrides`.
 
 A single `portgroup` and a `portgroups` list are mutually exclusive. Commas are
 annotation separators, so source names containing literal commas must use an
