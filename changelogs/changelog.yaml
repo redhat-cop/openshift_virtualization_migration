@@ -347,3 +347,49 @@ releases:
       - 1.25.0_fix_correctedvariablenamesinvalida.yml
       - 1.25.0_fix_correctedwebvalidationcomponen.yml
     release_date: '2026-05-06'
+  1.26.0:
+    changes:
+      bugfixes:
+        - add no_log and harden gitignore (#32)
+        - network map namespace filter (#65)
+        - skip Slack notification for fork PR reviews (#55)
+        - storage map accumulation and optimize datastore filtering (#49)
+        - use pull_request_target for Slack notifications on fork PRs (#53)
+      doc_changes:
+        - Added ADR template (#73)
+      known_issues:
+        - filter source networks using overrides in network mapping (#40)
+      minor_changes:
+        - add ESXi host support for dedicated migration networks (#41)
+        - add Gitleaks config and CI workflow (#22)
+        - add OVN layer2 topology support to network_mgmt role (#46)
+        - add cleanup playbooks for migration test environments (#51)
+        - add cluster health validation role (#39)
+        - add post-migration checks (#17)
+        - add support for ignored network destination type (#44)
+        - add warm migration cutover (#19)
+        - add warm migration plan support (#18)
+        - nad ovn layer2 mtu (#85)
+        - support multiple portgroups per NAD in network mapping (#102)
+        - support multiple storage map definitions (#42)
+    fragments:
+      - 1.26.0_docs_AddedADRtemplate73.yml
+      - 1.26.0_feat_addESXihostsupportfordedicated.yml
+      - 1.26.0_feat_addGitleaksconfigandCIworkflow.yml
+      - 1.26.0_feat_addOVNlayer2topologysupportton.yml
+      - 1.26.0_feat_addcleanupplaybooksformigratio.yml
+      - 1.26.0_feat_addclusterhealthvalidationrole.yml
+      - 1.26.0_feat_addpostmigrationchecks17.yml
+      - 1.26.0_feat_addsupportforignorednetworkdes.yml
+      - 1.26.0_feat_addwarmmigrationcutover19.yml
+      - 1.26.0_feat_addwarmmigrationplansupport18.yml
+      - 1.26.0_feat_nadovnlayer2mtu85.yml
+      - 1.26.0_feat_supportmultipleportgroupsperNA.yml
+      - 1.26.0_feat_supportmultiplestoragemapdefin.yml
+      - 1.26.0_fix_addnologandhardengitignore32.yml
+      - 1.26.0_fix_networkmapnamespacefilter65.yml
+      - 1.26.0_fix_skipSlacknotificationforforkPR.yml
+      - 1.26.0_fix_storagemapaccumulationandoptim.yml
+      - 1.26.0_fix_usepullrequesttargetforSlackno.yml
+      - 1.26.0_perf_filtersourcenetworksusingoverr.yml
+    release_date: '2026-12-15'

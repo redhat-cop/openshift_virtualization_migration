@@ -1,5 +1,130 @@
 # CHANGELOG
 
+## v1.26.0 (2026-12-15)
+
+### Bug Fixes
+
+- Add no_log and harden gitignore
+  ([#32](https://github.com/redhat-cop/openshift_virtualization_migration/pull/32),
+  [`387ebfd`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/387ebfdb2ba5e7db27ca456699a2f747f4a1ad3b))
+
+- Network map namespace filter
+  ([#65](https://github.com/redhat-cop/openshift_virtualization_migration/pull/65),
+  [`f2cc9ae`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/f2cc9aec9e35e6d94cb784d2d80d5b07f340f6a3))
+
+- Storage map accumulation and optimize datastore filtering
+  ([#49](https://github.com/redhat-cop/openshift_virtualization_migration/pull/49),
+  [`7334bfe`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/7334bfeca8f4e5c4a6423cd86f492e36c2ef1f12))
+
+- **ci**: Skip Slack notification for fork PR reviews
+  ([#55](https://github.com/redhat-cop/openshift_virtualization_migration/pull/55),
+  [`8add5f3`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/8add5f3548e2a8af539897699bc9dba892851d47))
+
+- **ci**: Use pull_request_target for Slack notifications on fork PRs
+  ([#53](https://github.com/redhat-cop/openshift_virtualization_migration/pull/53),
+  [`2cf83c3`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/2cf83c3c9ecf34701f033568ef58ef9d2706354a))
+
+### Chores
+
+- Add CI support for v2 branch
+  ([#69](https://github.com/redhat-cop/openshift_virtualization_migration/pull/69),
+  [`368b5cf`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/368b5cf5fc5124c1ea415de02557cd67fe6b67c9))
+
+- Add instributions to install CI tooling in dev environment
+  ([#50](https://github.com/redhat-cop/openshift_virtualization_migration/pull/50),
+  [`85d5de2`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/85d5de2e368ae533e79b23965a457fa6c2d5bca1))
+
+- Checkout changes from v2
+  ([#104](https://github.com/redhat-cop/openshift_virtualization_migration/pull/104),
+  [`91b9ae5`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/91b9ae58c8d93957842b4a5f9764f650737aac68))
+
+- Corrected gitleaks false positives
+  ([#67](https://github.com/redhat-cop/openshift_virtualization_migration/pull/67),
+  [`ae125ea`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/ae125ea0e926a71b2cefda180acd250676c03e85))
+
+- Overrided pinned python version in ansible-lint pre-commit hook
+  ([#99](https://github.com/redhat-cop/openshift_virtualization_migration/pull/99),
+  [`92e7215`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/92e72157f2095d41a6f24486de0a0a078c27686e))
+
+- Revise workflows and documentation
+  ([#79](https://github.com/redhat-cop/openshift_virtualization_migration/pull/79),
+  [`7d908e9`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/7d908e91e5f3669c1a8c30f62f7ab6de3d2b2f44))
+
+- Revised Slack notification workflow
+  ([#78](https://github.com/redhat-cop/openshift_virtualization_migration/pull/78),
+  [`2b83053`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/2b8305371efa13dd7e2c0149ee918df808ec04d2))
+
+- Update documentation, add pre-commit workflow
+  ([#48](https://github.com/redhat-cop/openshift_virtualization_migration/pull/48),
+  [`4f04432`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/4f044327ffb48ec60dd3dcccfdc77d0c56227930))
+
+- Updated documentation and settings for ansible-lint offline mode
+  ([#106](https://github.com/redhat-cop/openshift_virtualization_migration/pull/106),
+  [`ae8d372`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/ae8d372deaa61107ac6877fb44ed2c6a585065b9))
+
+### Documentation
+
+- Added ADR template
+  ([#73](https://github.com/redhat-cop/openshift_virtualization_migration/pull/73),
+  [`522613b`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/522613b2ee8a2d64e9a85edfe03aa0bb12d0413c))
+
+### Features
+
+- Add cleanup playbooks for migration test environments
+  ([#51](https://github.com/redhat-cop/openshift_virtualization_migration/pull/51),
+  [`c23dd01`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/c23dd01edcdd9c005b95a65d07373ba8402ae802))
+
+- Add ESXi host support for dedicated migration networks
+  ([#41](https://github.com/redhat-cop/openshift_virtualization_migration/pull/41),
+  [`e22a66d`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/e22a66dedb953530ccada75c27f9c2e02180d8c1))
+
+- Add Gitleaks config and CI workflow
+  ([#22](https://github.com/redhat-cop/openshift_virtualization_migration/pull/22),
+  [`d22334c`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/d22334c324258b1515211eaaa0d9650c2ff350af))
+
+- Add OVN layer2 topology support to network_mgmt role
+  ([#46](https://github.com/redhat-cop/openshift_virtualization_migration/pull/46),
+  [`89d432a`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/89d432add757c8242c4a46f3fe91a7dfa006db87))
+
+- Add support for ignored network destination type
+  ([#44](https://github.com/redhat-cop/openshift_virtualization_migration/pull/44),
+  [`1f7faa5`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/1f7faa5e479f34e230eb579f26b5f13b65d3c4ec))
+
+- Nad ovn layer2 mtu
+  ([#85](https://github.com/redhat-cop/openshift_virtualization_migration/pull/85),
+  [`c040b3c`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/c040b3c0272d306b2f424485290bf36fec7f3e0b))
+
+- Support multiple portgroups per NAD in network mapping
+  ([#102](https://github.com/redhat-cop/openshift_virtualization_migration/pull/102),
+  [`f39aa98`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/f39aa98574aecee921658643eff75914d41b5145))
+
+- Support multiple storage map definitions
+  ([#42](https://github.com/redhat-cop/openshift_virtualization_migration/pull/42),
+  [`5b922da`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/5b922da17ce8301da67e51c9a1a791bc6cef8b62))
+
+- **cluster_healthcheck**: Add cluster health validation role
+  ([#39](https://github.com/redhat-cop/openshift_virtualization_migration/pull/39),
+  [`98c7842`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/98c78423eb10b6b6e1905a2ad19cd2fc3c6ad1a0))
+
+- **mtv-migrate**: Add warm migration plan support
+  ([#18](https://github.com/redhat-cop/openshift_virtualization_migration/pull/18),
+  [`40b3bc6`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/40b3bc65d036f965b31c1097ffa8ab51d69ef169))
+
+- **mtv-warm-cutover**: Add warm migration cutover
+  ([#19](https://github.com/redhat-cop/openshift_virtualization_migration/pull/19),
+  [`b308495`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/b3084953d81255ea7b9cc9792247154a5bb5e954))
+
+- **validate-migration**: Add post-migration checks
+  ([#17](https://github.com/redhat-cop/openshift_virtualization_migration/pull/17),
+  [`6b91899`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/6b9189968688e10007a62fb77f546d0719e818b5))
+
+### Performance Improvements
+
+- Filter source networks using overrides in network mapping
+  ([#40](https://github.com/redhat-cop/openshift_virtualization_migration/pull/40),
+  [`f8d40d8`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/f8d40d8b4fc27b4122be817131f0b8a560ed2ca8))
+
+
 ## v1.25.0 (2026-05-06)
 
 ### Bug Fixes
