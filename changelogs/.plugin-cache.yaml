@@ -1,12 +1,62 @@
 objects:
   role:
+    aap_cleanup:
+      description: Remove AAP artifacts created by the aap_seed role.
+      name: aap_cleanup
+      version_added: null
+    aap_seed:
+      description: Seed AAP with Migration Factory CaC content
+      name: aap_seed
+      version_added: null
+    e2e_testing:
+      description: End-to-end testing of OpenShift Virtualization migrations via AAP
+      name: e2e_testing
+      version_added: null
+    mtv_hook_invoke_aap:
+      description: Triggers AAP automation as part of an MTV hook.
+      name: mtv_hook_invoke_aap
+      version_added: null
+    mtv_maps:
+      description: Create MTV/Forklift StorageMap and NetworkMap CRs on OpenShift
+      name: mtv_maps
+      version_added: null
     mtv_migrate:
-      description: MTV Migrate - Migrate VMs at scale
+      description: Executes a Migration Toolkit for Virtualization (MTV) migration.
       name: mtv_migrate
       version_added: null
-    mtv_warm_cutover:
-      description: MTV Warm Cutover - Trigger cutover for warm migrations
-      name: mtv_warm_cutover
+    mtv_plans:
+      description: Manages MTV (Migration Toolkit for Virtualization) migration plans.
+      name: mtv_plans
+      version_added: null
+    mtv_provider:
+      description: Ensure host OpenShift provider and source provider CRs exist on
+        target clusters
+      name: mtv_provider
+      version_added: null
+    mtv_query_inventory:
+      description: Query the MTV (Migration Toolkit for Virtualization) inventory.
+      name: mtv_query_inventory
+      version_added: null
+    pre_migration_vm:
+      description: Executes pre-migration actions against a virtual machine.
+      name: pre_migration_vm
+      version_added: null
+    utility_aap_deploy:
+      description: Deploys an instance of Ansible Automation Platform.
+      name: utility_aap_deploy
+      version_added: null
+    utility_openshift_target_credential:
+      description: Creates a long lived Service Account token in OpenShift for use
+        by Ansible Automation Platform.
+      name: utility_openshift_target_credential
+      version_added: null
+    utility_registry_credentials:
+      description: Manages registry credentials in an OpenShift namespace.
+      name: utility_registry_credentials
+      version_added: 1.0.0
+    validate_environment:
+      description: Validate the migration environment before seeding AAP
+      name: validate_environment
       version_added: null
 plugins:
   become: {}
@@ -26,10 +76,20 @@ plugins:
   httpapi: {}
   inventory: {}
   lookup: {}
-  module: {}
+  module:
+    mtv_migration_status:
+      description: Interpret the status of an MTV Migration resource
+      name: mtv_migration_status
+      namespace: ''
+      version_added: 1.26.0
+    mtv_process_vms:
+      description: Process VMs for MTV migration plans
+      name: mtv_process_vms
+      namespace: ''
+      version_added: 1.26.0
   netconf: {}
   shell: {}
   strategy: {}
   test: {}
   vars: {}
-version: 1.26.0
+version: 2.0.0

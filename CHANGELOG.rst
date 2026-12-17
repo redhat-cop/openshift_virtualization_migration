@@ -4,6 +4,59 @@ Openshift Virtualization Migration Release Notes
 
 .. contents:: Topics
 
+v2.0.0
+======
+
+Minor Changes
+-------------
+
+- AAP seed EE (#76)
+- Add a V2 network preparation playbook and AAP job template using injected credentials.
+- Add validate_environment role to validate the migration environment before seeding AAP and running a migration — OpenShift API auth, OpenShift Virtualization and MTV operator health, AAP access, vCenter connectivity, and VDDK init image configuration (playbook vmf_validate_environment.yml).
+- Added mtv-plans template to AAP seed (#87)
+- Added new role for managing registry credentials (#91)
+- Added utility_aap_deploy role
+- Adding support for integrating AAP as part of a MTV hook (#83)
+- E2E testing (#101)
+- MTV Plans role (#81)
+- MTV migrate role (#88)
+- MTV query inventory role (#75)
+- New role to manage target credentials in OpenShift
+- Port the main branch network_mgmt role to v2, including OVN layer2, MTU and multiple-portgroup annotations.
+- Provider secret ca (#77)
+- Remove command to use x509_certificate_convert module in mtv_pr… (#124)
+- Replace the ``openssl x509`` command invocation with the ``community.crypto.x509_certificate_convert`` module when converting the VMCA CA certificate from DER to PEM in the ``mtv_provider`` role, and read the converted certificate from the resulting file instead of parsing command output.
+- Role for pre migration vm activities + CBT enablement (#92)
+- aap_seed role with dynamic inventory seeding (#61)
+- add mtv_maps role for StorageMap and NetworkMap CRs (#80)
+- add preflight validation role (#107)
+- add role to remove AAP artifacts created by aap_seed (#123)
+- added archieve and delete functionality of plans (dup of #89) (#93)
+- host provider, VMCA cert, template refactor (#98)
+- mtv_provider role with cert fix and aap_seed updates (#74)
+- port main network management to v2 (#126)
+- release v2.0.0
+
+Bugfixes
+--------
+
+- Correct attach subscription formatting (#68)
+- FQCN for playbooks (#86)
+- Fail mtv_maps network mapping when several NADs match one source portgroup, as on the main branch.
+- License alignment (#95)
+- Match multiple source portgroups to one NAD in mtv_maps and honor explicit NAD overrides without pod-network fallback.
+- Preserve an explicit false for validate_certs in the validate_environment role's vCenter and AAP TLS-verification cascade — the previous fallback converted it to true.
+- Remove temporary VMCA certificate files (DER and PEM) after validation in the ``mtv_provider`` role so they no longer linger on disk when validation fails.
+- create org before project sync, default to OVM org name (#109)
+- standardise managed-by label across roles (#82)
+
+Documentation Changes
+---------------------
+
+- add hybrid inventory + credentials AAP representation model
+- add v2 architecture design document
+- regenerate aap_seed README with docsible output (#64)
+
 v1.26.0
 =======
 

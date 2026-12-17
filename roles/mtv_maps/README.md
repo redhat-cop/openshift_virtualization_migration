@@ -22,7 +22,7 @@ names. Each name is matched exactly after trimming whitespace. Explicit
 Role belongs to infra/openshift_virtualization_migration
 Namespace - infra
 Collection - openshift_virtualization_migration
-Version - 1.26.0
+Version - 2.0.0
 Repository - https://github.com/redhat-cop/openshift_virtualization_migration
 ```
 
