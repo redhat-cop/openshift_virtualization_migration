@@ -1,10 +1,11 @@
 ---
 galaxy_info:
-  author: ""
-  description: Populates an Ansible Automation Platform instance.
+  role_name: aap_seed
+  author: Red Hat
+  description: Seed AAP with Migration Factory Configuration as Code content
   company: Red Hat
   license: GPL-3.0-only
-  min_ansible_version: 2.15.0
-  galaxy_tags: []
+  min_ansible_version: "2.16"
+
 dependencies: []
 ...

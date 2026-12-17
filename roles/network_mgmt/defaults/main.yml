@@ -1,4 +1,12 @@
 ---
+# V2 AAP source credentials inject VMWARE_* variables. Explicit role variables
+# remain available to standalone callers. No credentials belong in inventory.
+network_mgmt_vcenter_hostname: "{{ lookup('env', 'VMWARE_HOST') }}"
+network_mgmt_vcenter_username: "{{ lookup('env', 'VMWARE_USER') }}"
+network_mgmt_vcenter_password: "{{ lookup('env', 'VMWARE_PASSWORD') }}"
+network_mgmt_vcenter_validate_certs: >-
+  {{ lookup('env', 'VMWARE_VALIDATE_CERTS') | default(true, true) | bool }}
+
 # title: OpenShift Node Network Ports
 # required: True
 # description: List of Node Network Ports

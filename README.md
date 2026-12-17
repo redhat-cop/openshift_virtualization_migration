@@ -42,28 +42,21 @@ See [CHANGELOG.md](CHANGELOG.md) for release history and changes.
 This collection includes the following roles for managing OpenShift Virtualization migrations:
 
 <!--ROLES_LIST_START-->
-* [aap_cleanup](roles/aap_cleanup/README.md) - Remove AAP resources seeded by the aap_seed role
-* [aap_deploy](roles/aap_deploy/README.md) - Deploys an instance of Ansible Automation Platform.
-* [aap_machine_credentials](roles/aap_machine_credentials/README.md) - Management of Machine Credentials.
-* [aap_seed](roles/aap_seed/README.md) - Populates an Ansible Automation Platform instance.
-* [bootstrap](roles/bootstrap/README.md) - Initialization of the Ansible for OpenShift Virtualization Migration environment.
-* [cluster_healthcheck](roles/cluster_healthcheck/README.md) - Cluster health validation for OpenShift Virtualization migration environments.
-* [create_mf_aap_token](roles/create_mf_aap_token/README.md) - create_mf_aap_token
-* [mtv_management](roles/mtv_management/README.md) - Management of the Migration Toolkit for Virtualization (MTV).
-* [mtv_migrate](roles/mtv_migrate/README.md) - Migration of Virtual Machines from Source to Destination.
-* [mtv_warm_cutover](roles/mtv_warm_cutover/README.md) - Trigger cutover for warm migrations to finish the migration process.
+* [aap_cleanup](roles/aap_cleanup/README.md) - Remove AAP artifacts created by the aap_seed role — job templates, credentials, credential types, projects, execution environments, inventories, hosts, and the organization.
+* [aap_seed](roles/aap_seed/README.md) - Seed AAP with Migration Factory Configuration as Code content
+* [e2e_testing](roles/e2e_testing/README.md) - Tooling to support E2E testing activities.
+* [mtv_hook_invoke_aap](roles/mtv_hook_invoke_aap/README.md) - Triggers AAP automation as part of an MTV hook.
+* [mtv_maps](roles/mtv_maps/README.md) - Create MTV/Forklift StorageMap and NetworkMap CRs on OpenShift target clusters for a given source-target pair.
+* [mtv_migrate](roles/mtv_migrate/README.md) - MTV Migrate.
+* [mtv_plans](roles/mtv_plans/README.md) - Manages MTV migration plans.
+* [mtv_provider](roles/mtv_provider/README.md) - Ensure host OpenShift provider and source provider CRs exist on target clusters. Designed to run from AAP with credential injection.
+* [mtv_query_inventory](roles/mtv_query_inventory/README.md) - Queries MTV inventory.
 * [network_mgmt](roles/network_mgmt/README.md) - Management of network related components.
-* [ocp_cleanup](roles/ocp_cleanup/README.md) - Remove OpenShift migration artifacts created during virtualization migration testing
-* [operator_management](roles/operator_management/README.md) - Management of OpenShift Operators.
-* [validate_migration](roles/validate_migration/README.md) - Verification of an Ansible for OpenShift Virtualization Migration environment.
-* [vm_backup_restore](roles/vm_backup_restore/README.md) - Virtual Machine backup and restore capabilities.
-* [vm_collect](roles/vm_collect/README.md) - Collection of Migration Toolkit for Virtualization inventory information.
-* [vm_hot_plug](roles/vm_hot_plug/README.md) - Hot Plug Virtual Machine resources.
-* [vm_lifecycle](roles/vm_lifecycle/README.md) - Management of the lifecycle activities of Virtual Machines.
-* [vm_mac_address](roles/vm_mac_address/README.md) - Management of Virtual Machine MAC Addresses.
-* [vm_networking](roles/vm_networking/README.md) - Management of Virtual Machine networking.
-* [vm_patching](roles/vm_patching/README.md) - Patching related activities for Virtual Machines.
-* [vm_ssh](roles/vm_ssh/README.md) - Management of SSH keys for Virtual Machines in OpenShift.
+* [pre_migration_vm](roles/pre_migration_vm/README.md) - Perform VM related activities prior to a migration
+* [utility_aap_deploy](roles/utility_aap_deploy/README.md) - Deploys an instance of Ansible Automation Platform.
+* [utility_openshift_target_credential](roles/utility_openshift_target_credential/README.md) - A utility role to manage OpenShift target cluster credentials for migration
+* [utility_registry_credentials](roles/utility_registry_credentials/README.md) - Manages registry credentials in an OpenShift namespace.
+* [validate_environment](roles/validate_environment/README.md) - Validate the migration environment before seeding AAP — OpenShift API authentication, OpenShift Virtualization and MTV operator health, AAP access, vCenter connectivity, and VDDK init image configuration.
 <!--ROLES_LIST_END-->
 
 ## Requirements

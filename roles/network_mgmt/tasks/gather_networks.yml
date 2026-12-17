@@ -4,7 +4,7 @@
     hostname: "{{ network_mgmt_vcenter_hostname }}"
     username: "{{ network_mgmt_vcenter_username }}"
     password: "{{ network_mgmt_vcenter_password }}"
-    validate_certs: false
+    validate_certs: "{{ network_mgmt_vcenter_validate_certs | bool }}"
   delegate_to: localhost
   register: network_mgmt_dvswitch_info
 
@@ -14,7 +14,7 @@
     username: "{{ network_mgmt_vcenter_username }}"
     password: "{{ network_mgmt_vcenter_password }}"
     datacenter: "{{ network_mgmt_vcenter_datacenter }}"
-    validate_certs: false
+    validate_certs: "{{ network_mgmt_vcenter_validate_certs | bool }}"
     show_vlan_info: true
   register: network_mgmt_dvpg_info
 ...

@@ -1,87 +1,89 @@
 ---
-# tasks file for mtv_migrate
 
-- name: Verify Request Provided
+- name: Verify Plan Name and Namespace Provided
   ansible.builtin.assert:
     that:
-      - mtv_migrate_migration_request is defined
-      - mtv_migrate_migration_request | ansible.builtin.type_debug == 'dict'
-      - mtv_migrate_migration_request | dict2items | length > 0
+      - mtv_migrate_plan_name | default('', true) | length > 0
+      - mtv_migrate_plan_namespace | default('', true) | length > 0
+    fail_msg: Plan Name and Namespace must be provided.
     quiet: true
-    fail_msg: "mtv_migrate_migration_request variable is required and was not provided"
 
-- name: Initialize Data Structures
-  ansible.builtin.set_fact:
-    _mtv_migrate_mtv_vms_to_migrate: {}
-    _mtv_migrate_mtv_plans: []
-    _mtv_migrate_mtv_plans_to_migrate: []
-    _mtv_migrate_mtv_migrations: []
+- name: Retrieve MTV Plan
+  kubernetes.core.k8s_info:
+    host: "{{ mtv_migrate_openshift_host }}"
+    api_key: "{{ mtv_migrate_openshift_api_key }}"
+    validate_certs: "{{ mtv_migrate_openshift_verify_ssl }}"
+    ca_cert: "{{ mtv_migrate_openshift_ca_cert_path | default(omit) }}"
+    api_version: forklift.konveyor.io/v1beta1
+    kind: Plan
+    namespace: "{{ mtv_migrate_plan_namespace }}"
+    name: "{{ mtv_migrate_plan_name }}"
+  register: __mtv_migrate_created_plan_status
 
-- name: Process Request (MTV Namespace)
-  ansible.builtin.set_fact:
-    _mtv_migrate_mtv_namespace: >-
-      {{ mtv_migrate_migration_request['mtv_namespace'] | default(mtv_migrate_default_namespace) }}
-
-- name: Process Request (Baseline)
-  ansible.builtin.set_fact:
-    _mtv_migrate_mtv_source_type: >-
-      {{ mtv_migrate_migration_request['source_type'] | default(mtv_migrate_default_source_type) }}
-    _mtv_migrate_mtv_source_target: >-
-      {{ mtv_migrate_migration_request['source'] | default(mtv_migrate_default_source_target) }}
-    _mtv_migrate_mtv_source_target_namespace: >-
-      {{ mtv_migrate_migration_request['source_namespace'] | default(mtv_migrate_default_source_target_namespace) }}
-    _mtv_migrate_mtv_destination_type: >-
-      {{ mtv_migrate_migration_request['destination_type'] | default(mtv_migrate_default_destination_type) }}
-    _mtv_migrate_mtv_destination_target: >-
-      {{ mtv_migrate_migration_request['destination'] | default(mtv_migrate_default_destination_target) }}
-    _mtv_migrate_mtv_destination_target_namespace: >-
-      {{ mtv_migrate_migration_request['destination_namespace'] |
-      default(mtv_migrate_default_destination_target_namespace) }}
-    _mtv_migrate_mtv_split_plans: >-
-       {{ mtv_migrate_migration_request['split_plans'] | default(mtv_migrate_default_split_plans) }}
-    _mtv_migrate_mtv_vms_per_plan: >-
-       {{ mtv_migrate_migration_request['vms_per_plan'] | default(mtv_migrate_default_vms_per_plan) }}
-    _mtv_migrate_mtv_dry_run: >-
-      {{ mtv_migrate_migration_request['dry_run'] | default(mtv_migrate_default_migrate_dry_run) }}
-    _mtv_migrate_mtv_target_namespace: >-
-      {{ mtv_migrate_migration_request['target_namespace'] | default(mtv_migrate_default_target_namespace) }}
-    _mtv_migrate_mtv_verify_plans_ready: >-
-      {{ mtv_migrate_migration_request['verify_plans_ready'] | default(mtv_migrate_default_verify_plans_ready) }}
-    _mtv_migrate_mtv_verify_migrations_complete: >-
-      {{ mtv_migrate_migration_request['verify_migrations_complete'] |
-      default(mtv_migrate_default_verify_migrations_complete) }}
-    _mtv_migrate_mtv_start_migration: >-
-      {{ mtv_migrate_migration_request['start_migration'] | default(mtv_migrate_default_start_migration) }}
-    _mtv_migrate_mtv_warm: >-
-      {{ mtv_migrate_migration_request['warm'] | default(mtv_migrate_default_warm) }}
-    _mtv_migrate_mtv_cutover: >-
-      {{ mtv_migrate_migration_request['cutover'] | default('') }}
-
-- name: Process Request (Maps)
-  ansible.builtin.set_fact:
-    _mtv_migrate_mtv_network_map_name: "{{ mtv_migrate_migration_request['network_map'] | default(mtv_migrate_default_network_map_name) }}" # noqa: yaml[line-length]
-    _mtv_migrate_mtv_network_map_namespace: "{{ mtv_migrate_migration_request['network_map_namespace'] | default(mtv_migrate_default_network_map_namespace) }}" # noqa: yaml[line-length]
-    _mtv_migrate_mtv_storage_map_name: "{{ mtv_migrate_migration_request['storage_map'] | default(mtv_migrate_default_storage_map_name) }}" # noqa: yaml[line-length]
-    _mtv_migrate_mtv_storage_map_namespace: "{{ mtv_migrate_migration_request['storage_map_namespace'] | default(mtv_migrate_default_storage_map_namespace) }}" # noqa: yaml[line-length]
-
-- name: Verify Split Plan Value is Positive
-  when: _mtv_migrate_mtv_split_plans | bool
+- name: Verify Plan Exists
   ansible.builtin.assert:
     that:
-      - _mtv_migrate_mtv_vms_per_plan | int > 0
-    fail_msg: "Split plans are enabled but vms_per_plan is not set to a positive integer"
+      - __mtv_migrate_created_plan_status is defined
+      - "'resources' in __mtv_migrate_created_plan_status"
+      - __mtv_migrate_created_plan_status.resources | length == 1
+    fail_msg: >-
+      Could not locate Plan '{{ mtv_migrate_plan_name }}'
+      in namespace '{{ mtv_migrate_plan_namespace }}'.
     quiet: true
 
-- name: Generate Plans
-  ansible.builtin.include_tasks: _plans.yml
-  when: >-
-    (mtv_migrate_migration_request['vms'] |
-    default([]) + mtv_migrate_migration_request['folders'] |
-    default([])) | length > 0
+- name: Set Plan Fact
+  ansible.builtin.set_fact:
+    __mtv_migrate_plan: "{{ __mtv_migrate_created_plan_status.resources | first }}"
 
-- name: Manage Migrations
-  ansible.builtin.include_tasks: _migrations.yml
+- name: Set Warm Migration Fact
+  ansible.builtin.set_fact:
+    __mtv_migrate_mtv_warm: >-
+      {{
+        (
+          __mtv_migrate_plan.spec.type | default('') == 'warm'
+          or
+          __mtv_migrate_plan.spec.warm | default(false) | bool
+        )
+        and
+        not (mtv_migrate_warm_precopy_only | bool)
+      }}
+
+- name: Set Warm Cutover Fact
+  ansible.builtin.set_fact:
+    __mtv_migrate_mtv_cutover: "{{ mtv_migrate_warm_cutover_time }}"
+  when:
+    - __mtv_migrate_mtv_warm | bool
+    - mtv_migrate_warm_cutover_time | default('', true) | length > 0
+
+- name: Fail When Plan Not Ready for Migration
+  ansible.builtin.fail:
+    msg: >-
+      Migration Plan '{{ mtv_migrate_plan_name }}'
+      in namespace '{{ mtv_migrate_plan_namespace }}'
+      is not ready for migration.
   when: >-
-    _mtv_migrate_mtv_start_migration|bool and not _mtv_migrate_mtv_dry_run|bool and _mtv_migrate_mtv_plans_to_migrate |
-    default([]) | length > 0
+    __mtv_migrate_plan.status.migration | default('', true) | length == 0
+    and
+    (__mtv_migrate_plan.status.conditions
+    | default([])
+    | selectattr('type', 'defined')
+    | selectattr('status', 'defined')
+    | selectattr('type', 'equalto', 'Ready')
+    | selectattr('status', 'equalto', 'True')
+    | list | length != 1)
+
+- name: Create Migration
+  redhat.openshift.k8s:
+    host: "{{ mtv_migrate_openshift_host }}"
+    api_key: "{{ mtv_migrate_openshift_api_key }}"
+    validate_certs: "{{ mtv_migrate_openshift_verify_ssl }}"
+    ca_cert: "{{ mtv_migrate_openshift_ca_cert_path | default(omit) }}"
+    definition: "{{ lookup('template', 'migration.yml.j2') | from_yaml }}"
+    state: present
+    apply: true
+  register: __mtv_migrate_migration_result
+
+- name: Monitor Migration Progress
+  ansible.builtin.include_tasks: _monitor_migration.yml
+  when: mtv_migrate_verify_complete | bool
 ...

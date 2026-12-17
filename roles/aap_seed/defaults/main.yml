@@ -1,399 +1,334 @@
 ---
-# title: AAP Secure Logging
+
+# title: AAP Hostname
 # required: True
-# description: Enable Secure Logging
+# description: Hostname of the AAP instance. Cascades from aap_hostname inventory variable.
+aap_seed_hostname: "{{ aap_hostname }}"
+
+# title: AAP Username
+# required: False
+# description: Username for AAP authentication. Cascades from aap_username inventory variable.
+aap_seed_username: "{{ aap_username | default(omit) }}"
+
+# title: AAP Password
+# required: False
+# description: Password for AAP authentication. Cascades from aap_password inventory variable.
+aap_seed_password: "{{ aap_password | default(omit) }}"
+
+# title: AAP Token
+# required: False
+# description: OAuth token for AAP authentication. Cascades from aap_token inventory variable.
+aap_seed_token: "{{ aap_token | default(omit) }}"
+
+# title: Validate Certificates
+# required: False
+# description: Whether to validate TLS certificates for AAP connections.
+aap_seed_validate_certs: "{{ aap_validate_certs | default(true) }}"
+
+# title: Secure Logging
+# required: False
+# description: >-
+#   Suppress task output for credential loops to prevent secrets from
+#   leaking to logs. Set to false when debugging credential construction.
 aap_seed_secure_logging: "{{ secure_logging | default(true) }}"
 
-# title: AAP Migration Hub
-# required: True
-# description: AAP Migration Hub
-aap_seed_migration_hub: []
-
-# title: AAP Namespace in OpenShift
-# required: True
-# description: AAP Namespace in OpenShift
-aap_seed_aap_namespace: "{{ aap_namespace }}"
-
-# title: AAP Subscription Channel
-# required: True
-# description: AAP Subscription Channel
-aap_seed_aap_channel: "{{ aap_channel }}"
-
-# title: AAP Instance Name
-# required: True
-# description: AAP Instance Name
-aap_seed_aap_instance_name: "{{ aap_instance_name }}"
-
-# title: AAP Organization Name
-# required: True
-# description: Name of the organization in AAP
-aap_seed_aap_org_name: "{{ aap_org_name }}"
-
-# title: AAP Controller Username
-# required: True
-# description: AAP Controller Username
-aap_seed_controller_username: >-
-  {{ controller_username | default(aap_username)
-  | default(lookup('ansible.builtin.env', 'CONTROLLER_USERNAME')) }}
-
-# title: AAP Controller Password
-# required: True
-# description: AAP Controller Password
-aap_seed_controller_password: >-
-  {{ controller_password | default(aap_password)
-  | default(lookup('ansible.builtin.env', 'CONTROLLER_PASSWORD')) }}
-# title: AAP token
+# title: Organization Name
 # required: False
-# description: AAP token to use for the AAP controller, not required if aap_username and aap_password are set
-aap_seed_controller_token: >-
-  {{ controller_oauthtoken | default(aap_token)
-  | default(lookup('ansible.builtin.env', 'CONTROLLER_TOKEN')) }}
-aap_seed_controller_hostname: >-
-  {{ controller_hostname | default(aap_hostname)
-  | default(lookup('ansible.builtin.env', 'CONTROLLER_HOSTNAME')) }}
+# description: AAP organization name used for all created objects.
+aap_seed_org_name: OpenShift Virtualization Migration
 
-# title: Validate AAP Controller Certificate
-# required: True
-# description: Validate AAP Controller Certificate
-aap_seed_controller_validate_certs: >-
-  {{ controller_validate_certs | default(aap_validate_certs)
-  | default(lookup('ansible.builtin.env', 'CONTROLLER_VERIFY_SSL')) }}
+# title: Project Name
+# required: False
+# description: Name of the AAP project created for the migration collection.
+aap_seed_project_name: OpenShift Virtualization Migration
 
-# title: AAP CaC Collection Name
-# required: True
-# description: If AAP is 2.5< use infra.controller_configuration otherwise use infra.aap_configuration
-aap_seed_cac_collection: >-
-  {{ 'infra.controller_configuration' if aap_version is defined and aap_version is version('2.5', '<')
-  else 'infra.aap_configuration' }}
+# title: Project SCM URL
+# required: False
+# description: Git repository URL for the AAP project. Cascades from aap_project_scm_url.
+aap_seed_project_scm_url: >-
+  {{ aap_project_scm_url |
+     default('https://github.com/redhat-cop/openshift_virtualization_migration.git') }}
 
-# title: AAP Organizations Variable
-# required: True
-# description: If AAP is 2.5< use controller_organizations, otherwise use aap_organizations
-aap_seed_controller_organizations_var: >-
-  {{ 'controller_organizations' if aap_version is defined and aap_version is version('2.5', '<')
-  else 'aap_organizations' }}
+# title: Project SCM Branch
+# required: False
+# description: Git branch for the AAP project. Cascades from aap_project_scm_branch.
+aap_seed_project_scm_branch: "{{ aap_project_scm_branch | default('v2') }}"
 
-# General controller vars
+# title: Project Sync Timeout
+# required: False
+# description: Timeout in seconds for AAP project sync operations.
+aap_seed_project_sync_timeout: 120
 
-# title: Configuration Async Retries
-# required: True
-# description: Maximum number of of asynchronous retries
-aap_seed_controller_configuration_async_retries: 60
+# title: Inventory Name
+# required: False
+# description: Name of the AAP inventory created for migration hosts.
+aap_seed_inventory_name: OpenShift Virtualization Migration
 
-# title: Dependency Check
-# required: True
-# description: Verify availability and configuration of the required dependencies for the EE
-aap_seed_controller_dependency_check: false
+# title: Execution Environment
+# required: False
+# description: Execution environment assigned to job templates. Cascades from aap_execution_environment.
+aap_seed_execution_environment: >-
+  {{ aap_execution_environment |
+     default('Default execution environment') }}
 
-# Vars set which are either passed via a custom credential from the Bootstrap AAP, or set from a playbook
+# title: Source Credential Type
+# required: False
+# description: Name of the custom credential type created for source hypervisor environments.
+aap_seed_source_credential_type: Migration Factory - Source Environment
 
-# title: AAP Inventory
-# required: True
-# description: AAP Inventory used for the collection
-aap_seed_aap_inventory: openshift_virtualization_migration
+# title: Target Credential Type
+# required: False
+# description: >-
+#   Name of the custom credential type created for target OpenShift
+#   clusters. Injects K8S_AUTH_* environment variables and target_name.
+aap_seed_target_credential_type: Migration Factory - Target Environment
 
-# title: AAP Version
-# required: True
-# description: AAP Version
-aap_seed_aap_version: "{{ aap_version | default(2.5) }}"
+# title: Source Inventory Group
+# required: False
+# description: AAP inventory group name containing source hypervisor hosts.
+aap_seed_source_inventory_group: vm_sources
 
-# title: AAP Execution Environment
-# required: True
-# description: AAP Execution Environment
-aap_seed_aap_execution_environment: "{{ aap_execution_environment }}"
+# title: Target Inventory Group
+# required: False
+# description: AAP inventory group name containing target OpenShift cluster hosts.
+aap_seed_target_inventory_group: migration_clusters
 
-# title: AAP Execution Environment Image
-# required: True
-# description: AAP Execution Environment Image
-aap_seed_aap_execution_environment_image: "{{ aap_execution_environment_image }}"
-
-# title: AAP Project
-# required: True
-# description: AAP Project
-aap_seed_aap_project: "{{ aap_project }}"
-
-# title: AAP Project Branch
-# required: True
-# description: AAP Project Branch in the git repo
-aap_seed_aap_project_branch: "{{ aap_project_branch }}"
-
-# title: AAP Project Repository
-# required: True
-# description: AAP Project Repository that contains the Ansible Collection for OpenShift Virtualization Migration
-aap_seed_aap_project_repo: "{{ aap_project_repo }}"
-
-# title: Automation Hub Certified Name
-# required: True
-# description: Automation Hub Certified Name
-aap_seed_automation_hub_certified_credential_name: >-
-  {{ automation_hub_certified_credential_name | default('Red Hat Automation Hub Certified') }}
-
-# title: Automation Hub Validated Name
-# required: True
-# description: Automation Hub Validated Name
-aap_seed_automation_hub_validated_credential_name: >-
-  {{ automation_hub_validated_credential_name | default('Red Hat Automation Hub Validated') }}
-
-# title: Automation Hub Certified URL
-# required: True
-# description: Automation Hub Certified URL
-aap_seed_automation_hub_certified_url: "{{ automation_hub_certified_url }}"
-
-# title: Automation Hub Certified URL
-# required: True
-# description: Automation Hub Authorization URL
-aap_seed_automation_hub_certified_auth_url: "{{ automation_hub_certified_auth_url }}"
-
-# title: Automation Hub Token
-# required: True
-# description: Automation Hub Token
-aap_seed_automation_hub_certified_token: "{{ automation_hub_certified_token }}"
-
-# title: Automation Hub Validated URL
-# required: True
-# description: Automation Hub Validated URL
-aap_seed_automation_hub_validated_url: "{{ automation_hub_validated_url }}"
-
-# title: Automation Hub Validated Authorization URL
-# required: True
-# description: Automation Hub Validated Authorization URL
-aap_seed_automation_hub_validated_auth_url: "{{ automation_hub_validated_auth_url }}"
-
-# title: Automation Hub Validated Token
-# required: True
-# description: Automation Hub Validated Token
-aap_seed_automation_hub_validated_token: "{{ automation_hub_validated_token }}"
-
-# title: Git Credential Name
-# required: True
-# description: Git Credential Name
-aap_seed_git_credential_name: >-
-  {{ (git_credential_name is defined) | ansible.builtin.ternary(git_credential_name, 'Git') }}
+# title: Project Credential
+# required: False
+# description: Name of the Git credential to attach to the AAP project. Leave empty to skip.
+aap_seed_project_credential: "{{ aap_project_credential | default('') }}"
 
 # title: Git Username
-# required: True
-# description: Git Username
-aap_seed_git_username: "{{ (git_username is defined) | ansible.builtin.ternary(git_username, '') }}"
+# required: False
+# description: Username for Git authentication (HTTPS). Cascades from aap_git_username.
+aap_seed_git_username: "{{ aap_git_username | default('') }}"
 
 # title: Git Password
-# required: True
-# description: Git Password
-aap_seed_git_password: "{{ (git_password is defined) | ansible.builtin.ternary(git_password, '') }}"
+# required: False
+# description: Password or token for Git authentication (HTTPS). Cascades from aap_git_password.
+aap_seed_git_password: "{{ aap_git_password | default('') }}"
 
-# title: Git SSH Private Key
-# required: True
-# description: Git SSH Private Key
-aap_seed_git_ssh_private_key: >-
-  {{ (git_ssh_private_key is defined)
-  | ansible.builtin.ternary(git_ssh_private_key, '') }}
+# title: Git SSH Key
+# required: False
+# description: SSH private key for Git authentication. Cascades from aap_git_ssh_key.
+aap_seed_git_ssh_key: "{{ aap_git_ssh_key | default('') }}"
 
-# title: Git SSH Private Key Passphrase
-# required: True
-# description: Git SSH Private Key Passphrase
-aap_seed_git_ssh_key_passphrase: >-
-  {{ (git_ssh_key_passphrase is defined)
-  | ansible.builtin.ternary(git_ssh_key_passphrase, '') }}
+# title: Git SSH Key Unlock
+# required: False
+# description: Passphrase to unlock the SSH key. Cascades from aap_git_ssh_key_unlock.
+aap_seed_git_ssh_key_unlock: "{{ aap_git_ssh_key_unlock | default('') }}"
 
-# Some vars are in a separate credential and pulled out of the environment with a lookup
+# title: EE Description
+# required: False
+# description: Description for the custom execution environment. Cascades from aap_execution_environment_description.
+aap_seed_execution_environment_description: >-
+  {{ aap_execution_environment_description |
+     default('') }}
 
-# title: VMware Host
-# required: True
-# description: VMware Host
-aap_seed_vmware_host: "{{ vmware_host }}"
+# title: EE Image
+# required: False
+# description: Container image for the custom execution environment. Cascades from aap_execution_environment_image.
+aap_seed_execution_environment_image: "{{ aap_execution_environment_image | default('') }}"
 
-# title: VMware Username
-# required: True
-# description: VMware Username
-aap_seed_vmware_user: "{{ vmware_user }}"
+# title: EE Pull Policy
+# required: False
+# description: Image pull policy for the execution environment. Cascades from aap_execution_environment_pull.
+aap_seed_execution_environment_pull: "{{ aap_execution_environment_pull | default('missing') }}"
 
-# title: VMware Password
-# required: True
-# description: VMware Password
-aap_seed_vmware_password: "{{ vmware_password }}"
+# title: EE Organization
+# required: False
+# description: >-
+#   Organization for the execution environment. Cascades from
+#   aap_execution_environment_organization. Omit to leave unscoped.
+aap_seed_execution_environment_organization: >-
+  {{ aap_execution_environment_organization | default('') }}
 
-# title: Validate VMware Certificate
-# required: True
-# description: Validate VMware Certificate
-aap_seed_vmware_validate_certs: "{{ vmware_validate_certs }}"
+# title: EE Registry Credential
+# required: False
+# description: >-
+#   Name of the registry credential for pulling the EE image.
+#   Cascades from aap_execution_environment_credential.
+aap_seed_execution_environment_credential: >-
+  {{ aap_execution_environment_credential | default('') }}
 
-# title: VMware CA Certificate
-# required: True
-# description: VMware CA Certificate
-aap_seed_vmware_cacert: "{{ vmware_cacert }}"
+# title: EE Registry Credential Description
+# required: False
+# description: Description for the registry credential.
+aap_seed_execution_environment_credential_description: >-
+  {{ aap_execution_environment_credential_description |
+     default('Migration Factory Registry Credential') }}
 
-# title: VMware Context Path
-# required: True
-# description: VMware Context Path
-aap_seed_vmware_context_path: "{{ vmware_context_path }}"
+# title: EE Registry Credential Host
+# required: False
+# description: Hostname of the container registry. Cascades from aap_execution_environment_credential_host.
+aap_seed_execution_environment_credential_host: >-
+  {{ aap_execution_environment_credential_host | default('') }}
 
-# title: AAP Container Credential Name
-# required: True
-# description: AAP Container Credential Name
-aap_seed_container_credential_name: "{{ container_credential_name | default('Container Registry') }}"
+# title: EE Registry Credential Username
+# required: False
+# description: Username for the container registry. Cascades from aap_execution_environment_credential_username.
+aap_seed_execution_environment_credential_username: >-
+  {{ aap_execution_environment_credential_username | default('') }}
 
-# title: AAP Container Host
-# required: True
-# description: AAP Container Host that runs the execution environment
-aap_seed_container_host: "{{ container_host }}"
+# title: EE Registry Credential Password
+# required: False
+# description: Password for the container registry. Cascades from aap_execution_environment_credential_password.
+aap_seed_execution_environment_credential_password: >-
+  {{ aap_execution_environment_credential_password | default('') }}
 
-# title: AAP Container Password
-# required: True
-# description: AAP Container Password
-aap_seed_container_password: "{{ container_password }}"
+# title: EE Registry Credential Verify SSL
+# required: False
+# description: >-
+#   Whether to verify SSL for the container registry.
+#   Cascades from aap_execution_environment_credential_verify_ssl.
+aap_seed_execution_environment_credential_verify_ssl: >-
+  {{ aap_execution_environment_credential_verify_ssl |
+     default(true) }}
 
-# title: AAP Container Username
-# required: True
-# description: AAP Container Username
-aap_seed_container_username: "{{ container_username }}"
+# title: MTV Provider Template Name
+# required: False
+# description: Name of the MTV provider job template created in AAP.
+aap_seed_mtv_provider_template_name: OpenShift Virtualization Migration - MTV Provider
 
-# title: Container Verify SSL
-# required: True
-# description: Determines whether SSL certificates are verified when pulling EE images
-aap_seed_container_verify_ssl: "{{ container_verify_ssl | default(false) }}"
+# title: MTV Provider Playbook
+# required: False
+# description: Playbook path for the MTV provider job template.
+aap_seed_mtv_provider_playbook: playbooks/vmf_mtv_provider.yml
 
-# title: AAP Job Template Variables
-# required: True
-# description: AAP Job Template Extra Variables
-aap_seed_aap_job_template_extra_vars: "{{ aap_job_template_extra_vars | default({}) }}"
+# title: Network Management Template Name
+# required: False
+# description: Name of the target network preparation job template.
+aap_seed_network_mgmt_template_name: OpenShift Virtualization Migration - Network Management
 
-# title: Migration Targets
-# required: True
-# description: Migration Targets
-aap_seed_migration_targets: "{{ migration_targets | default([]) }}"
+# title: Network Management Playbook
+# required: False
+# description: Playbook to prepare target networks before creating MTV maps.
+aap_seed_network_mgmt_playbook: playbooks/vmf_network_mgmt.yml
 
-# Default Management Hub Operators
-# title: Default Management Hub Operators
-# required: True
-# description: Default Management Hub Operators
-aap_seed_operator_management_hub:
-  - acm
-  - oadp
-  - far
-  - nho
+# title: MTV Maps Template Name
+# required: False
+# description: Name of the MTV maps job template created in AAP.
+aap_seed_mtv_maps_template_name: OpenShift Virtualization Migration - MTV Maps
 
-# Default Spoke Operators
-# title: Default Spoke Operators
-# required: True
-# description: Default Spoke Operators
-aap_seed_operator_management_spoke:
-  - mtv
-  - cnv
-  - oadp
-  - far
-  - nmstate
-  - nho
+# title: MTV Maps Playbook
+# required: False
+# description: Playbook path for the MTV maps job template.
+aap_seed_mtv_maps_playbook: playbooks/vmf_mtv_maps.yml
 
-# title: Enable Ansible Galaxy Credential
-# required: True
-# description: Enable Ansible Galaxy Credential in AAP Organization Credentials
-aap_seed_ansible_galaxy_credential_enabled: true
+# title: MTV Plans Template Name
+# required: False
+# description: Name of the MTV plans job template created in AAP.
+aap_seed_mtv_plans_template_name: OpenShift Virtualization Migration - MTV Plans
 
-# title: Name of the Ansible Galaxy Credential
-# required: True
-# description: Name of the Ansible Galaxy Credential
-aap_seed_ansible_galaxy_credential_name: "Ansible Galaxy"
+# title: MTV Plans Playbook
+# required: False
+# description: Playbook path for the MTV plans job template.
+aap_seed_mtv_plans_playbook: playbooks/vmf_mtv_plans.yml
 
-# title: Create Automation Hub Credentials
-# required: True
-# description: Create Automation Hub Credentials in AAP Organization Credentials
-aap_seed_automation_hub_credentials_create: true
+# title: MTV Migrate Template Name
+# required: False
+# description: Name of the MTV migrate job template created in AAP.
+aap_seed_mtv_migrate_template_name: OpenShift Virtualization Migration - MTV Migrate
 
-# title: Automation Hub Credentials
-# required: True
-# description: Defines the Automation Hub credentials to be used by AAP
-aap_seed_automation_hub_credentials:
-  - name: "{{ aap_seed_automation_hub_certified_credential_name }}"
-    description: Red Hat Automation Hub Certified Credential
-    organization: "{{ aap_seed_aap_org_name }}"
-    credential_type: Ansible Galaxy/Automation Hub API Token
-    inputs:
-      url: "{{ aap_seed_automation_hub_certified_url }}"
-      auth_url: "{{ aap_seed_automation_hub_certified_auth_url }}"
-      token: "{{ aap_seed_automation_hub_certified_token }}"
-  - name: "{{ aap_seed_automation_hub_validated_credential_name }}"
-    description: Red Hat Automation Hub Validated Credential
-    organization: "{{ aap_seed_aap_org_name }}"
-    credential_type: Ansible Galaxy/Automation Hub API Token
-    inputs:
-      url: "{{ aap_seed_automation_hub_validated_url }}"
-      auth_url: "{{ aap_seed_automation_hub_validated_auth_url }}"
-      token: "{{ aap_seed_automation_hub_validated_token }}"
+# title: MTV Migrate Playbook
+# required: False
+# description: Playbook path for the MTV migrate job template.
+aap_seed_mtv_migrate_playbook: playbooks/vmf_migrate.yml
 
-# title: Credentials to Seed
-# required: True
-# description: Credentials to Seed
-aap_seed_controller_credentials: []
+# title: Pre-Migration VM Template Name
+# required: False
+# description: Name of the pre-migration VM job template created in AAP.
+aap_seed_mtv_pre_migration_vm_template_name: OpenShift Virtualization Migration - Pre-Migration VM Operations
 
-# title: Credential Types
-# required: True
-# description: Defines the Config as Code Credential Types
+# title: Pre-Migration VM Playbook
+# required: False
+# description: Playbook path for the pre-migration VM job template.
+aap_seed_mtv_pre_migration_vm_playbook: playbooks/vmf_pre_migration_vm.yml
+
+# title: Registry Credentials Template Name
+# required: False
+# description: Name of the registry credentials job template created in AAP.
+aap_seed_registry_credentials_template_name: OpenShift Virtualization Migration - Registry Credentials
+
+# title: Registry Credentials Playbook
+# required: False
+# description: Playbook path for the registry credentials job template.
+aap_seed_registry_credentials_playbook: playbooks/utility_registry_credentials.yml
+
+# title: Common Survey Spec
+# required: False
+# description: >-
+#   Shared survey specification used by job templates. Previously
+#   contained source_name and target_name prompts; those are now
+#   injected by the source and target credentials.
+aap_seed_common_survey_spec: {}
+
+# title: Create Organizations
+# required: False
+# description: Whether to create organization objects in AAP.
+aap_seed_organizations_create: true
+
+# title: Create Credential Types
+# required: False
+# description: Whether to create custom credential type objects in AAP.
+aap_seed_credential_types_create: true
+
+# title: Create Credentials
+# required: False
+# description: Whether to create credential objects in AAP.
+aap_seed_credentials_create: true
+
+# title: Create Inventories
+# required: False
+# description: Whether to create inventory objects in AAP.
+aap_seed_inventories_create: true
+
+# title: Create Hosts
+# required: False
+# description: Whether to create host objects in AAP.
+aap_seed_hosts_create: true
+
+# title: Create Projects
+# required: False
+# description: Whether to create project objects in AAP.
+aap_seed_projects_create: true
+
+# title: Create Execution Environments
+# required: False
+# description: Whether to create execution environment objects in AAP.
+aap_seed_execution_environments_create: true
+
+# title: Create Templates
+# required: False
+# description: Whether to create job template objects in AAP.
+aap_seed_templates_create: true
+
+# title: Controller Organizations
+# required: False
+# description: List of AAP organization definitions.
+aap_seed_controller_organizations:
+  - name: "{{ aap_seed_org_name }}"
+
+# title: Controller Credential Types
+# required: False
+# description: >-
+#   List of custom credential type definitions. Default creates the
+#   Migration Factory source environment credential type.
 aap_seed_controller_credential_types:
-  - name: openshift_virtualization_migration_cac
-    description: OpenShift Virtualization Migration Config-as-Code Data structure
-    organization: "{{ aap_seed_aap_org_name }}"
+  - name: "{{ aap_seed_source_credential_type }}"
+    organization: "{{ aap_seed_org_name }}"
     kind: cloud
     inputs:
       fields:
-        - id: aap_version
+        - id: source_name
           type: string
-          label: AAP Version
-        - id: aap_instance_name
-          type: string
-          label: AAP Instance Name
-        - id: aap_execution_environment
-          type: string
-          label: AAP Execution Environment
-        - id: aap_org_name
-          type: string
-          label: AAP Org Name
-        - id: aap_namespace
-          type: string
-          label: AAP Namespace
-        - id: aap_project
-          type: string
-          label: AAP Project Name
-        - id: aap_inventory
-          type: string
-          label: AAP Inventory
-        - id: aap_job_template_extra_vars
-          type: string
-          label: Job Template Extra Variables
-          secret: true
-        - id: migration_targets
-          type: string
-          label: Migration Targets
-          multiline: true
-          secret: true
-      required:
-        - aap_version
-        - aap_instance_name
-        - aap_execution_environment
-        - aap_org_name
-        - aap_project
-        - aap_inventory
-    injectors:
-      extra_vars:
-        aap_version: "{% raw %}{  { aap_version }}{% endraw %}"
-        aap_instance_name: "{% raw %}{  { aap_instance_name }}{% endraw %}"
-        aap_execution_environment: "{% raw %}{  { aap_execution_environment }}{% endraw %}"
-        aap_org_name: "{% raw %}{  { aap_org_name }}{% endraw %}"
-        aap_project: "{% raw %}{  { aap_project }}{% endraw %}"
-        aap_inventory: "{% raw %}{  { aap_inventory }}{% endraw %}"
-        aap_namespace: "{% raw %}{  { aap_namespace }}{% endraw %}"
-        aap_job_template_extra_vars: "{% raw %}{  { aap_job_template_extra_vars }}{% endraw %}"
-        provided_migration_targets: "{% raw %}{  { migration_targets }}{% endraw %}"
-  - name: VMware Migration Target
-    description: Migration Target for VMware
-    organization: "{{ aap_seed_aap_org_name }}"
-    kind: cloud
-    inputs:
-      fields:
-        - id: name
-          type: string
-          label: Target Name
+          label: Source Name
+          help_text: >-
+            Inventory hostname of this source environment
+            (must match the AAP inventory host and MTV provider name).
         - id: host
           type: string
-          label: VCenter Host
+          label: Hostname or IP
         - id: username
           type: string
           label: Username
@@ -401,246 +336,194 @@ aap_seed_controller_credential_types:
           type: string
           label: Password
           secret: true
-        - id: insecure_ssl
+        - id: certificate
+          type: string
+          label: SSL/TLS CA Certificate
+          multiline: true
+          secret: true
+        - id: validate_certs
           type: boolean
-          label: Skip Validate VMware Certificate Verification
-        - id: cacert
-          type: string
-          label: VMware CA Certificate
-          multiline: true
-        - id: context_path
-          type: string
-          label: VMware Context Path
-        - id: credentials_secret_ref
-          type: string
-          label: Credentials Secret Reference
-        - id: vddk_init_image
-          type: string
-          label: VDDK Init Image
-        - id: vddk_init_image_username
-          type: string
-          label: VDDK Init Image Username
-        - id: vddk_init_image_password
-          type: string
-          label: VDDK Init Image Password
-          secret: true
-        - id: vddk_init_image_credentials_secret
-          type: string
-          label: VDDK Init Image Credentials Secret
-        - id: provider_name
-          type: string
-          label: Provider source
-        - id: esxi_host_list
-          type: string
-          label: ESXi configurations for migration network
-          multiline: true
-          secret: true
+          label: Validate Certificates
       required:
-        - name
+        - source_name
         - host
-        - provider_name
+        - username
+        - password
     injectors:
-      extra_vars:
-        vmware_target_name: "{% raw %}{  { name }}{% endraw %}"
-        vmware_insecure_ssl: "{% raw %}{  { insecure_ssl }}{% endraw %}"
-        vmware_cacert: "{% raw %}{  { cacert }}{% endraw %}"
-        vmware_context_path: "{% raw %}{  { context_path }}{% endraw %}"
-        vmware_credentials_secret_ref: "{% raw %}{  { credentials_secret_ref }}{% endraw %}"
-        vmware_vddk_init_image: "{% raw %}{  { vddk_init_image }}{% endraw %}"
-        vmware_vddk_init_image_username: "{% raw %}{  { vddk_init_image_username }}{% endraw %}"
-        vmware_vddk_init_image_password: "{% raw %}{  { vddk_init_image_password }}{% endraw %}"
-        vmware_vddk_init_image_credentials_secret: "{% raw %}{  { vddk_init_image_credentials_secret }}{% endraw %}"
-        provider: "{% raw %}{  { provider_name }}{% endraw %}"
-        vmware_esxi_hosts: "{% raw %}{  { esxi_host_list }}{% endraw %}"
       env:
         VMWARE_HOST: "{% raw %}{  { host }}{% endraw %}"
         VMWARE_USER: "{% raw %}{  { username }}{% endraw %}"
         VMWARE_PASSWORD: "{% raw %}{  { password }}{% endraw %}"
-  - name: Ovirt Migration Target
-    description: Migration Target for Ovirt
-    organization: "{{ aap_seed_aap_org_name }}"
+        VMWARE_VALIDATE_CERTS: "{% raw %}{  { validate_certs }}{% endraw %}"
+        VMWARE_CA_CERT: "{% raw %}{  { certificate }}{% endraw %}"
+      extra_vars:
+        source_name: "{% raw %}{  { source_name }}{% endraw %}"
+        mf_source_certificate: "{% raw %}{  { certificate }}{% endraw %}"
+  - name: "{{ aap_seed_target_credential_type }}"
+    organization: "{{ aap_seed_org_name }}"
     kind: cloud
     inputs:
       fields:
-        - id: name
+        - id: target_name
           type: string
           label: Target Name
+          help_text: >-
+            Inventory hostname of this target cluster
+            (must match the AAP inventory host and MTV provider name).
         - id: host
           type: string
-          label: Ovirt Host
-        - id: username
+          label: OpenShift API URL
+        - id: api_key
           type: string
-          label: Username
-        - id: password
-          type: string
-          label: Password
+          label: API Key / Bearer Token
           secret: true
-        - id: insecure_ssl
-          type: boolean
-          label: Skip Validate Ovirt Certificate Verification
-        - id: cacert
+        - id: ca_cert
           type: string
-          label: Ovirt CA Certificate
+          label: CA Certificate
           multiline: true
-        - id: context_path
-          type: string
-          label: Ovirt Context Path
-        - id: credentials_secret_ref
-          type: string
-          label: Credentials Secret Reference
-        - id: provider_name
-          type: string
-          label: Provider source
+          secret: true
+        - id: verify_ssl
+          type: boolean
+          label: Verify SSL
       required:
-        - name
+        - target_name
         - host
-        - provider_name
+        - api_key
     injectors:
-      extra_vars:
-        ovirt_target_name: "{% raw %}{  { name }}{% endraw %}"
-        ovirt_insecure_ssl: "{% raw %}{  { insecure_ssl }}{% endraw %}"
-        ovirt_cacert: "{% raw %}{  { cacert }}{% endraw %}"
-        ovirt_context_path: "{% raw %}{  { context_path }}{% endraw %}"
-        ovirt_credentials_secret_ref: "{% raw %}{  { credentials_secret_ref }}{% endraw %}"
-        provider: "{% raw %}{  { provider_name }}{% endraw %}"
       env:
-        OVIRT_HOST: "{% raw %}{  { host }}{% endraw %}"
-        OVIRT_USER: "{% raw %}{  { username }}{% endraw %}"
-        OVIRT_PASSWORD: "{% raw %}{  { password }}{% endraw %}"
-# title: Organization
-# required: True
-# description: AAP Organization for OpenShift Virtualization Migration
-aap_seed_controller_organizations:
-  - name: "{{ aap_seed_aap_org_name }}"
-    galaxy_credentials: >-
-      {{ ([aap_seed_ansible_galaxy_credential_name] if aap_seed_ansible_galaxy_credential_enabled else [])
-      + (aap_seed_automation_hub_credentials | map(attribute='name')
-      if aap_seed_automation_hub_credentials_create else []) }}
+        K8S_AUTH_HOST: "{% raw %}{  { host }}{% endraw %}"
+        K8S_AUTH_API_KEY: "{% raw %}{  { api_key }}{% endraw %}"
+        K8S_AUTH_SSL_CA_CERT: "{% raw %}{  { ca_cert }}{% endraw %}"
+        K8S_AUTH_VERIFY_SSL: "{% raw %}{  { verify_ssl }}{% endraw %}"
+      extra_vars:
+        target_name: "{% raw %}{  { target_name }}{% endraw %}"
 
-# title: Project
-# required: The project in AAP where the collection will reside
-aap_seed_controller_projects:
-  - name: "{{ aap_seed_aap_project }}"
-    organization: "{{ aap_seed_aap_org_name }}"
-    scm_branch: "{{ aap_seed_aap_project_branch }}"
-    scm_clean: "no"
-    scm_delete_on_update: "no"
-    scm_type: git
-    scm_update_on_launch: "yes"
-    scm_url: "{{ aap_seed_aap_project_repo }}"
-    credential: "{{ aap_seed_git_credential_name }}"
-    local_path: infra/openshift_virtualization_migration
-
-# title: Execution Environment
-# required: True
-# description: The execution environment where the ansible playbooks for OpenShift Virtualization Migration will run
-aap_seed_controller_execution_environments:
-  - name: "{{ aap_seed_aap_execution_environment }}"
-    image: "{{ aap_seed_aap_execution_environment_image }}"
-    pull: always
-    credential: >-
-      {{ aap_seed_container_credential_name if aap_seed_container_credential_name
-      | default('', true) | length > 0 else '' }}
-
-# title: Inventory
-# required: True
-# description: Target inventory for OpenShift Virtualization Migration
+# title: Controller Inventories
+# required: False
+# description: List of AAP inventory definitions.
 aap_seed_controller_inventories:
-  - name: "{{ aap_seed_aap_inventory }}"
-    organization: "{{ aap_seed_aap_org_name }}"
+  - name: "{{ aap_seed_inventory_name }}"
+    organization: "{{ aap_seed_org_name }}"
 
-# title: Host
-# required: True
-# description: The hosts where the migration will run
-aap_seed_controller_hosts:
-  - name: localhost
-    inventory: "{{ aap_seed_aap_inventory }}"
-    variables:
-      ansible_connection: local
-      ansible_python_interpreter: "{  { ansible_playbook_python }}"
+# title: Controller Projects
+# required: False
+# description: List of AAP project definitions.
+aap_seed_controller_projects:
+  - name: "{{ aap_seed_project_name }}"
+    organization: "{{ aap_seed_org_name }}"
+    scm_type: git
+    scm_url: "{{ aap_seed_project_scm_url }}"
+    scm_branch: "{{ aap_seed_project_scm_branch }}"
+    scm_update_on_launch: true
+    credential: "{{ aap_seed_project_credential | default(omit, true) }}"
 
-# title: AAP Controller Templates
-# required: True
-# description: AAP controller templates to seed
+# title: Controller Execution Environments
+# required: False
+# description: >-
+#   List of AAP execution environment definitions. Default creates one
+#   EE using the configured image and registry credential.
+aap_seed_controller_execution_environments:
+  - name: "{{ aap_seed_execution_environment }}"
+    description: "{{ aap_seed_execution_environment_description }}"
+    image: "{{ aap_seed_execution_environment_image }}"
+    organization: "{{ aap_seed_execution_environment_organization | default(omit, true) }}"
+    pull: "{{ aap_seed_execution_environment_pull }}"
+    credential: "{{ aap_seed_execution_environment_credential | default(omit, true) }}"
+
+# title: Controller Templates
+# required: False
+# description: >-
+#   List of AAP job template definitions. Default creates the migrate
+#   and MTV provider templates.
 aap_seed_controller_templates:
-  - name: OpenShift Virtualization Migration - Migrate
-    organization: "{{ aap_seed_aap_org_name }}"
-    project: "{{ aap_seed_aap_project }}"
-    job_type: run
-    ask_variables_on_launch: true
-    extra_vars: "{{ aap_seed_aap_job_template_extra_vars }}"
-    playbook: playbooks/mtv_migrate.yml
-    inventory: "{{ aap_seed_aap_inventory }}"
-    execution_environment: "{{ aap_seed_aap_execution_environment }}"
+  - name: "{{ aap_seed_mtv_provider_template_name }}"
+    organization: "{{ aap_seed_org_name }}"
+    project: "{{ aap_seed_project_name }}"
+    playbook: "{{ aap_seed_mtv_provider_playbook }}"
+    inventory: "{{ aap_seed_inventory_name }}"
+    execution_environment: "{{ aap_seed_execution_environment }}"
     ask_credential_on_launch: true
-#     credentials:
-#       - Kubeconfig
-#       - aap_seed_cac
-
-# title: Workflow Launch Jobs
-# required: True
-# description:  Workflow Launch Jobs
-aap_seed_controller_workflow_launch_jobs:
-#   - name: Configure OpenShift Virtualization Migration - Deploy OpenShift Operators and Configure Migration Targets
-#     wait: false
-
-# title: Create Organization
-# required: True
-# description: Create Organization
-aap_seed_organization_create: true
-
-# title: Create Projects
-# required: True
-# description: Create Projects
-aap_seed_projects_create: true
-
-# title: Create Execution Environments
-# required: True
-# description: Create Execution Environments
-aap_seed_execution_environments_create: true
-
-# title: Create Credential Types
-# required: True
-# description: Create Credential Types
-aap_seed_credential_types_create: true
-
-# title: Create Inventories
-# required: True
-# description: Create Inventories
-aap_seed_inventories_create: true
-
-# title: Create Hosts
-# required: True
-# description: Create Hosts
-aap_seed_hosts_create: true
-
-# title: Create Job Templates
-# required: True
-# description: Create Job Templates
-aap_seed_job_templates_create: true
-
-# title: Create Workflow Job Templates
-# required: True
-# description: Create Workflow Job Templates
-aap_seed_workflow_job_templates_create: true
-
-# title: Create AAP Credentials
-# required: True
-# description: Create AAP Credentials
-aap_seed_aap_credentials_create: true
-
-# title: Create Project Credentials
-# required: True
-# description: Create Project Credentials
-aap_seed_project_credentials_create: true
-
-# title: Create Migration Target Credentials
-# required: True
-# description: Create Migration Target Credentials
-aap_seed_migration_targets_credentials_create: true
-
-# title: Create Container Registry Credentials
-# required: True
-# description: Create Container Registry Credentials
-aap_seed_container_registry_credentials_create: true
+    ask_variables_on_launch: true
+    verbosity: 0
+  - name: "{{ aap_seed_network_mgmt_template_name }}"
+    organization: "{{ aap_seed_org_name }}"
+    project: "{{ aap_seed_project_name }}"
+    playbook: "{{ aap_seed_network_mgmt_playbook }}"
+    inventory: "{{ aap_seed_inventory_name }}"
+    execution_environment: "{{ aap_seed_execution_environment }}"
+    ask_credential_on_launch: true
+    ask_variables_on_launch: true
+    verbosity: 0
+  - name: "{{ aap_seed_mtv_maps_template_name }}"
+    organization: "{{ aap_seed_org_name }}"
+    project: "{{ aap_seed_project_name }}"
+    playbook: "{{ aap_seed_mtv_maps_playbook }}"
+    inventory: "{{ aap_seed_inventory_name }}"
+    execution_environment: "{{ aap_seed_execution_environment }}"
+    ask_credential_on_launch: true
+    ask_variables_on_launch: true
+    verbosity: 0
+  - name: "{{ aap_seed_mtv_plans_template_name }}"
+    organization: "{{ aap_seed_org_name }}"
+    project: "{{ aap_seed_project_name }}"
+    playbook: "{{ aap_seed_mtv_plans_playbook }}"
+    inventory: "{{ aap_seed_inventory_name }}"
+    execution_environment: "{{ aap_seed_execution_environment }}"
+    ask_credential_on_launch: true
+    ask_variables_on_launch: true
+    verbosity: 0
+  - name: "{{ aap_seed_mtv_migrate_template_name }}"
+    organization: "{{ aap_seed_org_name }}"
+    project: "{{ aap_seed_project_name }}"
+    playbook: "{{ aap_seed_mtv_migrate_playbook }}"
+    inventory: "{{ aap_seed_inventory_name }}"
+    execution_environment: "{{ aap_seed_execution_environment }}"
+    ask_credential_on_launch: true
+    ask_variables_on_launch: true
+    verbosity: 0
+    survey_enabled: true
+    survey_spec:
+      name: ""
+      description: ""
+      spec:
+        - question_name: Plan Name
+          question_description: >-
+            Name of the migration Plan.
+          variable: mtv_migrate_plan_name
+          type: text
+          required: true
+        - question_name: Plan Namespace
+          question_description: >-
+            Namespace of the migration Plan.
+          variable: mtv_migrate_plan_namespace
+          type: text
+          required: true
+  - name: "{{ aap_seed_mtv_pre_migration_vm_template_name }}"
+    organization: "{{ aap_seed_org_name }}"
+    project: "{{ aap_seed_project_name }}"
+    playbook: "{{ aap_seed_mtv_pre_migration_vm_playbook }}"
+    inventory: "{{ aap_seed_inventory_name }}"
+    execution_environment: "{{ aap_seed_execution_environment }}"
+    ask_credential_on_launch: true
+    ask_variables_on_launch: true
+    verbosity: 0
+    survey_enabled: true
+    survey_spec:
+      name: ""
+      description: ""
+      spec:
+        - question_name: Pre-Migration VM Action
+          question_description: Action to perform against the VM
+          variable: pre_migration_vm_action
+          type: text
+          required: true
+  - name: "{{ aap_seed_registry_credentials_template_name }}"
+    organization: "{{ aap_seed_org_name }}"
+    project: "{{ aap_seed_project_name }}"
+    playbook: "{{ aap_seed_registry_credentials_playbook }}"
+    inventory: "{{ aap_seed_inventory_name }}"
+    execution_environment: "{{ aap_seed_execution_environment }}"
+    ask_credential_on_launch: true
+    ask_variables_on_launch: true
+    verbosity: 0
 ...

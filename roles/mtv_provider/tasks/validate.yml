@@ -1,0 +1,191 @@
+---
+- name: validate | Assert required variables are defined
+  ansible.builtin.assert:
+    that:
+      - source_name is defined
+      - source_name | length > 0
+      - target_name is defined
+      - target_name | length > 0
+    fail_msg: >-
+      Both source_name and target_name must be available. These are
+      injected by the source and target credentials attached to the
+      job template launch.
+    quiet: true
+
+- name: validate | Assert target exists in AAP inventory
+  ansible.builtin.assert:
+    that:
+      - target_name in hostvars
+    fail_msg: >-
+      Target '{{ target_name }}' was not found in the AAP inventory.
+      Verify the target host exists in the migration_clusters group.
+    quiet: true
+
+- name: validate | Assert source exists in AAP inventory
+  ansible.builtin.assert:
+    that:
+      - source_name in hostvars
+    fail_msg: >-
+      Source '{{ source_name }}' was not found in the AAP inventory.
+      Verify the source host exists in the '{{ hostvars[target_name]['vm_sources']
+      | default('vm_sources') }}' group.
+    quiet: true
+
+- name: validate | Assert source is mapped to this target
+  ansible.builtin.assert:
+    that:
+      - source_name in (hostvars[target_name]['vm_sources'] | default([]))
+    fail_msg: >-
+      Source '{{ source_name }}' is not in the vm_sources list for
+      target '{{ target_name }}'. Current vm_sources:
+      {{ hostvars[target_name]['vm_sources'] | default([]) }}.
+    quiet: true
+
+- name: validate | Assert source host variable is defined
+  ansible.builtin.assert:
+    that:
+      - hostvars[source_name]['host'] is defined
+      - hostvars[source_name]['host'] | length > 0
+    fail_msg: >-
+      Source '{{ source_name }}' is missing the required 'host' variable
+      in the AAP inventory. Set 'host' to the FQDN or IP of the source
+      hypervisor.
+    quiet: true
+
+- name: validate | Assert source credentials are available
+  ansible.builtin.assert:
+    that:
+      - mtv_provider_source_username | length > 0
+      - mtv_provider_source_password | length > 0
+    fail_msg: >-
+      Source credentials were not found. Ensure VMWARE_USER and
+      VMWARE_PASSWORD environment variables are injected by the
+      '{{ source_name }}' credential, or that mf_source_username
+      and mf_source_password are set.
+    quiet: true
+  no_log: true
+
+- name: validate | Assert provider_override does not contain managed keys
+  ansible.builtin.assert:
+    that:
+      - "'secret' not in mtv_provider_provider_override"
+      - "'type' not in mtv_provider_provider_override"
+      - "'url' not in mtv_provider_provider_override"
+    fail_msg: >-
+      mtv_provider_provider_override must not contain 'secret', 'type',
+      or 'url' keys — these are managed by the role. Use the role
+      variables to control them instead.
+    quiet: true
+  when: mtv_provider_provider_override | length > 0
+
+- name: validate | Assert source type is supported
+  ansible.builtin.assert:
+    that:
+      - mtv_provider_source_type in ['vmware', 'ovirt']
+    fail_msg: >-
+      Unsupported source type '{{ mtv_provider_source_type }}'
+      for source '{{ source_name }}'. Supported types: vmware, ovirt.
+    quiet: true
+
+- name: validate | Check Forklift CRD exists on target cluster
+  kubernetes.core.k8s_info:
+    api_version: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    name: providers.forklift.konveyor.io
+  register: _mtv_provider_crd
+
+- name: validate | Assert MTV operator is installed
+  ansible.builtin.assert:
+    that:
+      - _mtv_provider_crd.resources | length > 0
+    fail_msg: >-
+      The Forklift/MTV Provider CRD was not found on target cluster
+      '{{ target_name }}'. Ensure the MTV operator is installed before
+      running this role.
+    quiet: true
+
+- name: validate | Resolve provider variables
+  ansible.builtin.set_fact:
+    _mtv_provider_forklift_type: >-
+      {{ 'vsphere' if mtv_provider_source_type == 'vmware'
+         else mtv_provider_source_type }}
+    _mtv_provider_source_url: >-
+      https://{{ mtv_provider_source_host }}{{ mtv_provider_source_sdk_endpoint }}
+    _mtv_provider_provider_name: >-
+      {{ source_name | infra.openshift_virtualization_migration.rfc1123 }}
+    _mtv_provider_secret_name: >-
+      {{ (source_name ~ '-provider-secret') | infra.openshift_virtualization_migration.rfc1123 }}
+
+- name: validate | Retrieve source TLS certificate
+  when:
+    - mtv_provider_auto_retrieve_cert | bool
+    - mtv_provider_source_verify_ssl | bool
+    - mtv_provider_source_certificate | trim | length == 0
+  block:
+    - name: validate | Retrieve leaf certificate from source
+      community.crypto.get_certificate:
+        host: "{{ _mtv_provider_source_hostname }}"
+        port: >-
+          {{ (mtv_provider_source_host | regex_search(':([0-9]+)$', '\1') | default(['443'], true))[0] | int }}
+      register: _mtv_provider_remote_cert
+      vars:
+        _mtv_provider_source_hostname: >-
+          {{ mtv_provider_source_host | regex_replace(':[0-9]+$', '') }}
+
+    - name: validate | Fetch CA certificate from VMCA endpoint
+      when: mtv_provider_source_type == 'vmware'
+      vars:
+        _mtv_provider_vmca_der_path: /tmp/.mtv_provider_vmca_ca.der
+        _mtv_provider_vmca_pem_path: /tmp/.mtv_provider_vmca_ca.pem
+      block:
+        - name: validate | Download VMCA CA certificate (DER format)
+          ansible.builtin.uri:
+            url: "https://{{ _mtv_provider_source_hostname }}/afd/vecs/ca"
+            validate_certs: false
+            return_content: false
+            dest: "{{ _mtv_provider_vmca_der_path }}"
+          vars:
+            _mtv_provider_source_hostname: >-
+              {{ mtv_provider_source_host | regex_replace(':[0-9]+$', '') }}
+          register: _mtv_provider_vmca_fetch
+
+        - name: validate | Convert VMCA CA certificate from DER to PEM
+          community.crypto.x509_certificate_convert:
+            src_path: "{{ _mtv_provider_vmca_der_path }}"
+            dest_path: "{{ _mtv_provider_vmca_pem_path }}"
+            format: pem
+
+        - name: validate | Store VMCA root CA certificate
+          ansible.builtin.set_fact:
+            _mtv_provider_source_certificate: >-
+              {{ lookup('ansible.builtin.file', _mtv_provider_vmca_pem_path) }}
+      rescue:
+        - name: validate | VMCA endpoint unavailable, falling back to leaf cert
+          ansible.builtin.debug:
+            msg: >-
+              VMCA CA endpoint was not available on
+              '{{ mtv_provider_source_host }}'. Falling back to the
+              leaf certificate.
+      always:
+        - name: validate | Remove temporary certificate files
+          ansible.builtin.file:
+            path: "{{ __mtv_provider_tmp_cert_path }}"
+            state: absent
+          loop_control:
+            loop_var: __mtv_provider_tmp_cert_path
+          loop:
+            - "{{ _mtv_provider_vmca_der_path }}"
+            - "{{ _mtv_provider_vmca_pem_path }}"
+
+    - name: validate | Store leaf certificate (non-VMware or VMCA fallback)
+      ansible.builtin.set_fact:
+        _mtv_provider_source_certificate: >-
+          {{ _mtv_provider_remote_cert.cert }}
+      when: _mtv_provider_source_certificate is not defined
+
+- name: validate | Resolve effective certificate
+  ansible.builtin.set_fact:
+    _mtv_provider_source_certificate: >-
+      {{ _mtv_provider_source_certificate
+         | default(mtv_provider_source_certificate) }}
+...
