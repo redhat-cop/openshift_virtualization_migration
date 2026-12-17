@@ -3,7 +3,7 @@ name: PR Validation
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
-    branches: [ "main", "v2" ]
+    branches: [ "main", "v1" ]
   merge_group:
     types: [checks_requested]
 

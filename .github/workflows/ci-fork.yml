@@ -10,7 +10,7 @@ name: Fork CI
 #
 # HOW IT WORKS:
 # -------------
-# 1. Triggers on push to any feature branch (excludes main/v2)
+# 1. Triggers on push to any feature branch (excludes main/v1)
 # 2. Only runs in fork repositories (skips silently in upstream)
 # 3. Syncs the latest upstream version tag to the fork (required for
 #    changelog-lint version resolution — runs automatically before ci)
@@ -33,7 +33,7 @@ on:
   push:
     branches-ignore:
       - main
-      - v2
+      - v1
   workflow_dispatch:
 
 concurrency:

@@ -4,7 +4,7 @@ name: Gitleaks
 on:
   push:
   pull_request:
-    branches: ["main", "v2"]
+    branches: ["main", "v1"]
 
 permissions:
   contents: read

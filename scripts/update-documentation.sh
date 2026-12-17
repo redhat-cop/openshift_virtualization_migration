@@ -49,6 +49,6 @@ echo "Generating table of contents for README.md"
 md_toc --in-place github README.md
 
 # Trim whitespace
-pre-commit run trailing-whitespace --files README.md roles/*/README.md
+sed -i 's/[[:space:]]*$//' README.md roles/*/README.md
 
 echo "Documentation update complete!"

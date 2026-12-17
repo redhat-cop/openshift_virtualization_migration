@@ -22,7 +22,7 @@ name: Pre-commit Checks
 # TRIGGER DESIGN:
 # ---------------
 # - pull_request: runs for ALL PRs (internal and fork), no approval needed
-# - push (branches except main/v2): runs in fork repositories only, allowing
+# - push (branches except main/v1): runs in fork repositories only, allowing
 #   contributors to catch issues before opening a PR to upstream
 #
 # The job-level 'if' condition ensures push events in the upstream repository
@@ -40,11 +40,11 @@ name: Pre-commit Checks
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    branches: ["main", "v2"]
+    branches: ["main", "v1"]
   push:
     branches-ignore:
       - main
-      - v2
+      - v1
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
