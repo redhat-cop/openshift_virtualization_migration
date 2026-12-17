@@ -15,8 +15,8 @@ DOCUMENTATION = """
       stripped of surrounding whitespace before being compared. A source
       portgroup whose name contains a literal comma therefore cannot be
       expressed in this annotation and will never match. Such portgroups must
-      be mapped explicitly with the C(nad) override
-      in C(mtv_maps_network_map_overrides).
+      be mapped explicitly with the C(network_attachment_definition) override
+      in C(mtv_management_network_map_overrides).
   options:
     _input:
       description: List of NAD objects from Forklift inventory.
@@ -66,15 +66,21 @@ def match_portgroup(nads, network_name, annotation_key, namespace=""):
     results = []
     for nad in nads:
         try:
-            annotations = nad.get("object", {}).get("metadata", {}).get("annotations", {})
+            annotations = (
+                nad.get("object", {}).get("metadata", {}).get("annotations", {})
+            )
             annotation_value = annotations.get(annotation_key, "")
-            portgroups = [pg.strip() for pg in annotation_value.split(",") if pg.strip()]
+            portgroups = [
+                pg.strip() for pg in annotation_value.split(",") if pg.strip()
+            ]
 
             if network_name not in portgroups:
                 continue
 
             if namespace and namespace.strip():
-                nad_namespace = nad.get("object", {}).get("metadata", {}).get("namespace", "")
+                nad_namespace = (
+                    nad.get("object", {}).get("metadata", {}).get("namespace", "")
+                )
                 if nad_namespace != namespace.strip():
                     continue
 

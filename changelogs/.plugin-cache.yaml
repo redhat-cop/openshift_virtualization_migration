@@ -4,6 +4,10 @@ objects:
       description: MTV Migrate - Migrate VMs at scale
       name: mtv_migrate
       version_added: null
+    mtv_warm_cutover:
+      description: MTV Warm Cutover - Trigger cutover for warm migrations
+      name: mtv_warm_cutover
+      version_added: null
 plugins:
   become: {}
   cache: {}
@@ -11,6 +15,10 @@ plugins:
   cliconf: {}
   connection: {}
   filter:
+    match_portgroup:
+      description: Filters NADs matching a network name in the source-portgroup annotation
+      name: match_portgroup
+      version_added: 1.0.0
     rfc1123:
       description: Converts an input string to an RFC1123 compatible value
       name: rfc1123
@@ -24,4 +32,4 @@ plugins:
   strategy: {}
   test: {}
   vars: {}
-version: 1.25.0
+version: 1.26.0

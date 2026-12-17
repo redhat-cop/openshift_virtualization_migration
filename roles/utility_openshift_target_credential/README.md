@@ -11,7 +11,7 @@ Manage OpenShift target cluster credentials for migration automation.
 Role belongs to infra/openshift_virtualization_migration
 Namespace - infra
 Collection - openshift_virtualization_migration
-Version - 1.25.0
+Version - 1.26.0
 Repository - https://github.com/redhat-cop/openshift_virtualization_migration
 ```
 

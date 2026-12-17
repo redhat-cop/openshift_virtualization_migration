@@ -4,6 +4,44 @@ Openshift Virtualization Migration Release Notes
 
 .. contents:: Topics
 
+v1.26.0
+=======
+
+Minor Changes
+-------------
+
+- add ESXi host support for dedicated migration networks (#41)
+- add Gitleaks config and CI workflow (#22)
+- add OVN layer2 topology support to network_mgmt role (#46)
+- add cleanup playbooks for migration test environments (#51)
+- add cluster health validation role (#39)
+- add post-migration checks (#17)
+- add support for ignored network destination type (#44)
+- add warm migration cutover (#19)
+- add warm migration plan support (#18)
+- nad ovn layer2 mtu (#85)
+- support multiple portgroups per NAD in network mapping (#102)
+- support multiple storage map definitions (#42)
+
+Bugfixes
+--------
+
+- add no_log and harden gitignore (#32)
+- network map namespace filter (#65)
+- skip Slack notification for fork PR reviews (#55)
+- storage map accumulation and optimize datastore filtering (#49)
+- use pull_request_target for Slack notifications on fork PRs (#53)
+
+Known Issues
+------------
+
+- filter source networks using overrides in network mapping (#40)
+
+Documentation Changes
+---------------------
+
+- Added ADR template (#73)
+
 v1.25.0
 =======
 
