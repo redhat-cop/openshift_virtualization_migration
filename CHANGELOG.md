@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## v2.0.0 (2026-12-17)
+
+### Chores
+
+- Merge main into v2 and resolve conflicts
+  ([`b91ccf1`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/b91ccf1ccd9668c21316395d8ae77fe1e714fb07))
+
+- Update CI for v1 branch, fix bug in update-documentation.sh
+  ([`084eda6`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/084eda64ae577a9c12a2678261377fcbdcbb5b7e))
+
+### Features
+
+- Release v2.0.0
+  ([`d3b4e8b`](https://github.com/redhat-cop/openshift_virtualization_migration/commit/d3b4e8b3104518b808aa3efedf747c5f791d212d))
+
+### Breaking Changes
+
+- Merges v2 branch into main with major architectural changes.
+
+
 ## v1.26.0 (2026-12-15)
 
 ### Bug Fixes
